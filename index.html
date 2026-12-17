@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kiAmtcdj/fIrj3V8CXUHW0GUimmHJnCVq2CF14RNaXk='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://*.lovable.app; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wm1811a9m7UMjFgpu3dJ9wjBq7yI9faJpiYZGC27/Fo='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://*.lovable.app; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PicNic</title>
 <meta name="robots" content="noindex, nofollow">
@@ -29,7 +29,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#14231B;--card:#1F3529;--ink:#FFF1E6;--mut:#B4C6BA;--line:#34503F;--redtx:#FF9480;--soft:#44302A;--ok:#25503A;--oktx:#A9E3B4;--warn:#54431F;--warntx:#FFD98A;--foc:#F2B134;--fin:#14231B}
 *{box-sizing:border-box;min-width:0}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
-html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html,body{height:var(--full,100%);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 button,a{touch-action:manipulation}
 body{margin:0;background:#1F3B2D;color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow:hidden}
 h1,h2,h3,.f{font-family:Fredoka,Rubik,Arial,sans-serif;font-weight:600;line-height:1.12;margin:0}
@@ -43,7 +43,7 @@ button{border:0;background:none;cursor:pointer;min-height:44px;padding:0}
 .txt h2{margin-top:10px}.txt{gap:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ging{background-color:#FFF4EC;background-image:linear-gradient(90deg,#e8452c8c 50%,#0000 50%),linear-gradient(#e8452c8c 50%,#0000 50%);background-size:44px 44px}
-#stage{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;justify-content:center;align-items:center;gap:7vw}
+#stage{position:absolute;top:0;right:0;left:0;height:var(--full,100%);display:flex;justify-content:center;align-items:center;gap:7vw}
 #side{display:none;color:#FFF4EC;max-width:340px}
 #phone{position:relative;width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 #view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(20px + var(--st)) calc(18px + var(--sr)) 28px calc(18px + var(--sl));overscroll-behavior:contain}
@@ -401,10 +401,12 @@ ${ex?'<button class="btn alt" data-a="unsample">להסיר את השבועות �
 const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
 /* ---------- ניווט ---------- */
+/* צבע הרקע שמאחורי האפליקציה תואם לקצה המסך, כדי שלא ייראה פס */
+const edge=()=>{document.body.style.background=matchMedia('(min-width:600px) and (min-height:600px)').matches?'':$('#splash')?'#0B1711':$('#nav').hidden?'var(--bg)':'var(--card)'};
 let drawn=0;const TABS=[['home','home','בית'],['favs','heart','מועדפים'],['cam','cam','צילום'],['week','cal','השבוע'],['me','me','פרופיל']];
 const key=e=>e?.id&&e.id!=='view'?'#'+CSS.escape(e.id):e?.dataset?.a?`[data-a="${e.dataset.a}"]`+(e.dataset.v!=null?`[data-v="${CSS.escape(e.dataset.v)}"]`:''):'';
 const draw=top=>{const v=$('#view'),y=v.scrollTop,ae=document.activeElement,k=v.contains(ae)?key(ae):'';v.innerHTML=V[nav.v]();v.scrollTop=top?0:y;
- if(top){if(drawn)v.focus({preventScroll:true});const h=nav.v==='cook'?`שלב ${nav.i+1}: ${rec(nav.id).steps[nav.i].t}`:v.querySelector('h1,h2')?.textContent;$('#live').textContent=h?'מסך: '+h:''}else if(k)(v.querySelector(k)||v).focus({preventScroll:true});drawn=1;const n=$('#nav');v.style.paddingBottom='';n.hidden=['welcome','signup','onb','cook','done'].includes(nav.v);if(nav.v==='priv'&&!S.user)n.hidden=true;n.innerHTML=TABS.map(([k,i,t])=>`<button data-a="tab" data-v="${k}" ${k==='cam'?'class="shot" aria-label="צילום"':''} ${nav.v===k?'aria-current="page"':''}>${ic(i)}${k==='cam'?'':t}</button>`).join('');if(nav.v==='cam')probe();v.style.paddingBottom=n.hidden?'calc(28px + var(--sb))':'';if(nav.v==='cook')tick()};
+ if(top){if(drawn)v.focus({preventScroll:true});const h=nav.v==='cook'?`שלב ${nav.i+1}: ${rec(nav.id).steps[nav.i].t}`:v.querySelector('h1,h2')?.textContent;$('#live').textContent=h?'מסך: '+h:''}else if(k)(v.querySelector(k)||v).focus({preventScroll:true});drawn=1;const n=$('#nav');v.style.paddingBottom='';n.hidden=['welcome','signup','onb','cook','done'].includes(nav.v);if(nav.v==='priv'&&!S.user)n.hidden=true;n.innerHTML=TABS.map(([k,i,t])=>`<button data-a="tab" data-v="${k}" ${k==='cam'?'class="shot" aria-label="צילום"':''} ${nav.v===k?'aria-current="page"':''}>${ic(i)}${k==='cam'?'':t}</button>`).join('');edge();if(nav.v==='cam')probe();v.style.paddingBottom=n.hidden?'calc(28px + var(--sb))':'';if(nav.v==='cook')tick()};
 const go=(v,x={})=>{hist.push(nav);nav={v,...x};draw(1)};
 const back=()=>{nav=hist.pop()||{v:S.user?'home':'welcome'};draw(1)};
 const root=(v)=>{hist=v==='home'?[]:[{v:'home'}];nav={v};draw(1)};
@@ -486,7 +488,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.
 document.addEventListener('change',e=>{const k=e.target.dataset?.cost;if(!k)return;const n=parseFloat(e.target.value.replace(',','.'));if(n>=0&&n<1e5)S.cost[k]=Math.round(n*100)/100;else delete S.cost[k];save();setTimeout(draw)});
 for(const id of['fcam','fgal'])$('#'+id).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f)});
 /* מסך הפתיחה: נעלם לבד, או בנגיעה */
-const unsplash=fast=>{const e=$('#splash');if(!e)return;if(!fast)return e.remove();e.style.animation='sOut .35s ease forwards';setTimeout(()=>e.remove(),360)};
+const unsplash=fast=>{const e=$('#splash');if(!e)return;const end=()=>{e.remove();edge()};if(!fast)return end();e.style.animation='sOut .35s ease forwards';setTimeout(end,360)};
+/* באפליקציה מותקנת באייפון הגובה המדווח קצר בגובה שורת השעון, ולכן מודדים לפי המסך עצמו */
+const fit=()=>{const R=document.documentElement.style;if(navigator.standalone!==true)return;const up=innerHeight>=innerWidth||matchMedia('(orientation:portrait)').matches,H=up?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);R.setProperty('--full',H+'px')};
+fit();addEventListener('orientationchange',()=>setTimeout(fit,250));
 const start=d=>{const still=matchMedia('(prefers-reduced-motion:reduce)').matches;if(d?.nav)unsplash();else{$('#splash')?.addEventListener('click',()=>unsplash(1));setTimeout(unsplash,still?1400:4450)}
 load();if(d?.nav&&S.user){nav=d.nav;hist=d.hist||[];draft=d.draft||[];timers=d.timers||{};meTab=d.meTab||'me'}else nav={v:S.user?'home':'welcome'};rollWeek();if(!V[nav.v]||nav.v==='cam')nav={v:S.user?'home':'welcome'};draw(1)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({nav,hist,draft,timers,meTab}));
